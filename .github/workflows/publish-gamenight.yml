@@ -9,7 +9,7 @@ permissions:
 jobs:
   upload:
     if: vars.GAMENIGHT_PUBLISH_ENABLED == 'true'
-    uses: ontola/gamenight/.github/workflows/publish-game.yml@ac5e9b65272ac18cc74aee9f5694c6960c1c0a90
+    uses: ontola/splitscreen-club/.github/workflows/publish-game.yml@ac5e9b65272ac18cc74aee9f5694c6960c1c0a90
     secrets:
       GAMENIGHT_API_TOKEN: ${{ secrets.GAMENIGHT_API_TOKEN }}
     with:
