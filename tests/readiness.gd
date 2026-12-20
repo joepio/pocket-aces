@@ -36,6 +36,14 @@ func run() -> void:
 	check(main.game.hand == 1 and main.game.pot() == 30,"All ready starts exactly one hand with blinds")
 	main.begin_if_ready()
 	check(main.game.hand == 1,"Repeated ready evaluation does not redeal")
+	# The host's own message for a name changed while the game runs.
+	var sdk = root.get_node("GameNight")
+	sdk.session = "ready-test"
+	var chips = main.game.players.map(func(p): return p.chips)
+	sdk._handle({"type":"players_updated","session":"ready-test","players":[{"id":"two","name":"Maarten","color":"#123456"}]})
+	check(main.game.players[1].name == "Maarten" and main.game.players[1].color == "#123456","A name changed mid-hand shows at once")
+	check(main.phone_seats()[1].name == "Maarten" and main.game.players[0].name == "Picked Clover","Phones get the new name, the others keep theirs")
+	check(main.game.hand == 1 and main.game.players.map(func(p): return p.chips) == chips,"A new name leaves the hand and chips alone")
 	main.phone_presence("one",false)
 	main._process(0.0)
 	check(not main.setup_ui.visible, "No waiting-for-phone overlay mid-hand")

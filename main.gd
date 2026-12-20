@@ -46,6 +46,7 @@ func _ready() -> void:
 	GameNight.companion_message.connect(phone_message)
 	GameNight.companion_presence.connect(phone_presence)
 	GameNight.roster_changed.connect(roster_change)
+	GameNight.players_updated.connect(profiles_change)
 	GameNight.setting_changed.connect(setting_change)
 	GameNight.declare_settings([
 		{"key":"starting_chips", "label":"Starting chips (next session)", "kind":"number", "default":1000,"min":200,"max":10000},
@@ -122,11 +123,17 @@ func roster_change(seats: Array, profiles: Array, _presence: Array) -> void:
 		if not p.bot and not p.id in ids:
 			connected_phones.erase(p.id)
 			ready_phones.erase(p.id)
-		# Picking up changes the profile, not the seat or ownership of its chips.
+	profiles_change(profiles)
+
+func profiles_change(profiles: Array) -> void:
+	# A new name or color, also in the middle of a hand, or a phone picked up:
+	# the profile changes, not the seat or ownership of its chips.
+	for p in game.players:
 		for profile in profiles:
 			if str(profile.get("id", "")) == p.id:
-				p.name = profile.get("name", p.name)
-				p.color = profile.get("color", p.color)
+				p.name = str(profile.get("name", p.name)).left(32)
+				var color = profile.get("color")
+				if color is String and not color.is_empty(): p.color = color
 	refresh()
 	publish()
 
